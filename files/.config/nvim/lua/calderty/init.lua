@@ -1,5 +1,6 @@
 require("calderty.sets")
 require("calderty.plugins")
+require("calderty.filetypes")
 require("calderty.remaps")
 require("calderty.ui")
 require("calderty.lsp")

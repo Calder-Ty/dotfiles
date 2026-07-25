@@ -43,9 +43,19 @@ config['zls'] = {
 		enable_build_on_save = true,
 		build_on_save_step = "check",
 	}
-	
 }
 vim.lsp.enable('zls')
+
+-- Zine stuff
+
+-- superhtml
+config['superhtml'] = {
+	cmd = { 'superhtml', 'lsp' },
+	filetypes = {'superhtml'},
+	root_markers = {'.git'},
+}
+
+vim.lsp.enable('superhtml')
 
 
 -- Keymaps
