@@ -4,6 +4,7 @@ vim.pack.add({
 	"https://github.com/tpope/vim-dadbod",
 	"https://github.com/kristijanhusak/vim-dadbod-ui",
 	"https://github.com/folke/todo-comments.nvim",
+	"https://github.com/NicolasGB/jj.nvim",
 })
 
 local todo = require("todo-comments")
@@ -56,6 +57,8 @@ vim.pack.add({{src="https://github.com/nvim-lua/plenary.nvim"}})
 -- Telescope
 require("calderty.plugins.telescope")
 -- Git
+require('jj').setup({})
 require("calderty.plugins.git")
 -- Debugger
 require("calderty.plugins.debugger")
+
