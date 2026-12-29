@@ -34,7 +34,8 @@ require("oil").setup({
 	},
 	keymaps = {
 		["<C-p>"] = false,
-	},
+		["<C-s>"] = false,
+	}
 })
 
 vim.cmd("colorscheme minima")
