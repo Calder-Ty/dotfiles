@@ -13,6 +13,7 @@ mkdir -p ~/.local || true
 mkdir -p ~/.config || true
 
 stow bin -t ~/.local/bin
+stow share -t ~/.local/share
 stow .config -t ~/.config
 stow dots -t ~
 

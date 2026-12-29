@@ -7,21 +7,27 @@
 ### Variables
 #
 # Logo key. Use Mod1 for Alt.
-set $mod Mod1
+set $mod Mod4
 # Home row direction keys, like vim
 set $left h
 set $down j
 set $up k
 set $right l
 # Your preferred terminal emulator
-set $term alacritty
+set $term ghostty
 # Your preferred application launcher
 set $menu wofi --show drun --gtk-dark
+# Locker
+set $lock "swaylock -C ~/.config/swaylock/config"
 
+exec swayidle -w \
+    timeout 900 $lock \
+	timeout 1200 '$lock "output * power off"' resume 'swaymsg "output * power on"' \
+	before-sleep $lock
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg ~/Pictures/Backgrounds/BeachSunset.jpg fill
+output * bg ~/Pictures/Backgrounds/ClifViewSunset.jpg fill
 #
 # Example configuration:
 #

@@ -6,7 +6,7 @@
     // Choose the order of the modules
     "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": ["sway/window"],
-    "modules-right": ["network", "cpu", "memory", "battery", "tray", "clock"],
+    "modules-right": ["custom/playerctl", "cpu", "memory", "battery", "clock"],
     "sway/workspaces": {
         "disable-scroll": true,
         "all-outputs": false,
@@ -14,7 +14,7 @@
         "format-icons": {
 			"1": "",
             "2": "",
-            "3": "",
+            "3": "🖹",
             "urgent": "",
             "focused": "",
             "default": ""
@@ -54,4 +54,8 @@
         "format-ethernet": "{ifname}: {ipaddr}/{cidr} ",
         "format-disconnected": "Disconnected ⚠"
     },
+	"custom/playerctl": {
+		"interval": 10,
+		"exec": "playerctl metadata -f '{{trunc(title, 20)}} by {{trunc(artist, 20)}}'"
+	}
 }

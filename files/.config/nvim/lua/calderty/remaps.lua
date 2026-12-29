@@ -1,3 +1,4 @@
+local os = require("os")
 local api = vim.api
 local touch = require("calderty.touch")
 local osc52 = require("calderty.osc52")
@@ -54,10 +55,18 @@ end, {expr=true})
 vim.keymap.set("n", "<F5>", ":Undotree<CR>", {desc = "Open undo tree"})
 
 -- Compile Keymaps
-vim.keymap.set("n", "<leader>e", ":cf<CR>:copen<CR>", {desc="Open quick fix list of compiler errors"})
-vim.keymap.set("n", "<leader>E", ":e .errfile<CR>", {desc="Open errfile"})
+vim.keymap.set("n", "<leader>e", ":copen<CR>", {desc="Open quick fix list of compiler errors"})
 
 -- Disassembly Module
 -- od -> ObjectDump
 vim.keymap.set("n", "<leader>od", dis.showDisassembly, {desc="Show this line's disassembly"})
 vim.keymap.set("n", "<leader>oc", dis.clearAsm, {desc="Clear asm from current buffer"})
+
+-- Task related stuff
+local make_task = function ()
+	local date = os.date("!%Y-%m-%dT%H:%M:%S")
+	local name = "tasks/" .. date .. ".adoc"
+	vim.cmd(":!cp ~/.local/share/tasks/template.adoc " .. name)
+	vim.cmd(":vsp " .. name)
+end
+vim.keymap.set("n", "<leader>tn", make_task, {desc="Create a new task in the directory and open it"})
