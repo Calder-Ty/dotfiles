@@ -3,10 +3,12 @@
 import argparse
 import dataclasses
 import datetime as dt
+import curses
 import os
 import pathlib
 import socket
 import sys
+import time
 import typing
 
 POMO_PATH = pathlib.Path("/tmp/.pomo");
@@ -16,7 +18,7 @@ RESTING = 1
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("cmd", choices = ["start", "status", "stop", "kill"])
+    parser.add_argument("cmd", choices = ["start", "status", "stop", "kill", "monitor"])
     parser.add_argument("--countdown", help="Display status in countdown fashion", action="store_true")
     args = parser.parse_args()
     globals()[args.cmd](args)
@@ -144,6 +146,42 @@ def kill(args):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         sock.connect(str(POMO_PATH))
         sock.sendall(b"kill")
+
+def monitor(args):
+    """Start an ncurses monitor to display pomo data"""
+    curses.wrapper(monitor_inner)
+
+def monitor_inner(stdscr):
+    curses.curs_set(0) # set the cursor to invisble
+    curses.init_pair(1, curses.COLOR_BLACK, curses.COLOR_RED)
+    curses.init_pair(2, curses.COLOR_GREEN, curses.COLOR_BLACK)
+    while True:
+        stdscr.clear()
+        height, width = stdscr.getmaxyx()
+        if not POMO_PATH.exists():
+            sys.stderr.write(f"ERROR: {POMO_PATH} does not exist. Did you forget to start pomod?\n")
+            sys.exit(1)
+        else:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+                sock.connect(str(POMO_PATH))
+                sock.sendall(b"status")
+                chunks = []
+                bytes_read = 0
+                while (resp := sock.recv(1024)) != b'':
+                    chunks.append(resp.decode())
+                data = "".join(chunks)
+        status = parse_status(data)
+
+        minutes = status.remaining_s // 60
+        seconds = status.remaining_s % 60
+        status_text = "Working: " if status.state == WORKING else "Take a Break: "
+        msg = f"{status_text}{minutes:0>2}:{seconds:0>2}"
+        y = height // 2
+        x = width // 2 - (len(msg) // 2)
+        stdscr.addstr(y, x, f"{status_text}{minutes:0>2}:{seconds:0>2}",
+                      curses.color_pair(status.state + 1))
+        stdscr.refresh()
+        time.sleep(1)
 
 if __name__ == "__main__":
     main()
