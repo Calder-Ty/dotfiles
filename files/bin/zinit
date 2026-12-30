@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+PROG_NAME=$(basename $0)
+
+if [[ ! -x $(command -v zig) ]] ; then
+	echo "Zig must be installed on the system"
+	exit 1;
+fi
+
+function usage() {
+	RV=$1
+	echo "usage: $PROG_NAME (-x | -m) -v VERSION"
+	echo "	-x	Create an executable project"
+	echo "	-m	Create a zig module project"
+	echo "	-v	Zig Version for anyzig"
+	exit $RV;
+}
+VERSION=""
+BUILD_ZIG=""
+while [[ ! -z $1 ]] ; do
+	case $1 in
+		"-x")
+			BUILD_ZIG="$HOME/.local/share/zinit/build.zig.exe"
+			shift 1
+			;;
+		"-m")
+			BUILD_ZIG="$HOME/.local/share/zinit/build.zig.mod"
+			shift 1
+			;;
+		"-v")
+			VERSION=$2
+			shift 2
+			;;
+		"-h")
+			usage 0
+			;;
+		*)
+			usage 1
+			;;
+	esac
+done
+
+PROJ_NAME=$(basename "$(pwd)")
+
+zig $VERSION init -m
+sed "s/<PROJ-NAME>/$PROJ_NAME/" "$BUILD_ZIG" > build.zig
