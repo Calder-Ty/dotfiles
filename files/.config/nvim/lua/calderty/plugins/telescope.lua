@@ -13,6 +13,10 @@ require("telescope").setup({
 
 require("telescope").load_extension('ui-select')
 local builtin = require("telescope.builtin")
+local finders = require("telescope.finders")
+local pickers = require("telescope.pickers")
+local sorters = require("telescope.sorters")
+local conf = require("telescope.config").values
 
 -- Customization
 local M = {}
@@ -35,11 +39,50 @@ M.project_files = function(opts)
 	end
 end
 
+M.search_tasks_finder = finders.new_dynamic({
+	entry_maker = function(line)
+		local entry = vim.fn.split(line, "adoc:")
+		if (entry[1] == nil) then return end
+		local file = entry[1] .. "adoc"
+		return {
+			value = file,
+			ordinal = entry[2],
+			display = line,
+		}
+	end,
+
+	fn = function(prompt)
+		if (not prompt) then
+			return { "search for task..." }
+		end
+		local search = string.gsub(prompt, ' ', '|')
+		local job = vim.system(
+			{"rg", "--color=never", "-c", search, "tasks/"},
+			{},
+			nil
+		)
+		local result = job:wait(1000)
+		return vim.fn.split(result.stdout, "\n", true)
+	end,
+})
+
+--- @function
+M.search_tasks = function(opts)
+	pickers.new(
+		opts,
+		{
+			prompt_title = "Issue Search",
+			finder = M.search_tasks_finder,
+			sorder = sorters.file_sorter,
+			previewer = conf.file_previewer(opts)
+		}):find()
+end
 
 
 -- set keymaps
 vim.keymap.set("n", "<leader>pf", function() M.project_files({ no_ignore = false, hidden = true }) end, {})
 vim.keymap.set("n", "<leader><C-r>", builtin.registers, {})
+vim.keymap.set("n", "<leader>tt", function() M.search_tasks({}) end, {})
 vim.keymap.set("n", "<C-p>", function() M.project_files({ hidden = true }) end, {})
 vim.keymap.set("n", "<leader>a", builtin.live_grep, {})
 vim.keymap.set("n", "<A-f>", builtin.lsp_document_symbols, {})
