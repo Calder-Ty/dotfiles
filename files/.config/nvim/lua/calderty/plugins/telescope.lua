@@ -48,6 +48,7 @@ M.search_tasks_finder = finders.new_dynamic({
 			value = file,
 			ordinal = entry[2],
 			display = line,
+			path = file,
 		}
 	end,
 
@@ -73,11 +74,10 @@ M.search_tasks = function(opts)
 		{
 			prompt_title = "Issue Search",
 			finder = M.search_tasks_finder,
-			sorder = sorters.file_sorter,
-			previewer = conf.file_previewer(opts)
+			sorter = sorters.file_sorter,
+			previewer = conf.file_previewer(opts),
 		}):find()
 end
-
 
 -- set keymaps
 vim.keymap.set("n", "<leader>pf", function() M.project_files({ no_ignore = false, hidden = true }) end, {})
